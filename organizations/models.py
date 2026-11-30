@@ -120,9 +120,13 @@ class Organization(models.Model):
 
     @property
     def logo_display(self):
-        """URL del logo: archivo subido si existe, si no el enlace externo."""
+        """URL del logo: archivo existente si lo hay, si no el enlace externo."""
         if self.logo:
-            return self.logo.url
+            try:
+                if self.logo.storage.exists(self.logo.name):
+                    return self.logo.url
+            except Exception:
+                pass
         return self.logo_url
 
 

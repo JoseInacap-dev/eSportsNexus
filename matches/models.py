@@ -90,9 +90,13 @@ class Tournament(models.Model):
 
     @property
     def image_display(self):
-        """URL de la imagen: archivo subido si existe, si no el enlace externo."""
+        """URL de la imagen: archivo existente si lo hay, si no el enlace externo."""
         if self.image:
-            return self.image.url
+            try:
+                if self.image.storage.exists(self.image.name):
+                    return self.image.url
+            except Exception:
+                pass
         return self.image_url
 
     @property

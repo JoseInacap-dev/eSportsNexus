@@ -11,8 +11,18 @@ __pycache__/
 # Django
 db.sqlite3
 db.sqlite3-journal
-/media/
 /staticfiles/
+
+# Media: ignorar todo salvo los logos de organizaciones y las imagenes de torneos
+/media/*
+!/media/organizations/
+/media/organizations/*
+!/media/organizations/logos/
+!/media/organizations/logos/**
+!/media/tournaments/
+/media/tournaments/*
+!/media/tournaments/images/
+!/media/tournaments/images/**
 
 # Entorno / editores
 .env
