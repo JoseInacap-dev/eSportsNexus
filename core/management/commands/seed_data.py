@@ -30,12 +30,15 @@ class Command(BaseCommand):
         Organization = apps.get_model("organizations", "Organization")
         if Organization.objects.exists():
             self.stdout.write("La base ya contiene datos; se omite el seed.")
-            return
+        else:
+            self.stdout.write("Base vacía: cargando fixtures iniciales...")
+            call_command("loaddata", *FIXTURES, verbosity=options.get("verbosity", 1))
+            self._reset_sequences()
+            self.stdout.write(self.style.SUCCESS("Datos iniciales cargados correctamente."))
 
-        self.stdout.write("Base vacía: cargando fixtures iniciales...")
-        call_command("loaddata", *FIXTURES, verbosity=options.get("verbosity", 1))
-        self._reset_sequences()
-        self.stdout.write(self.style.SUCCESS("Datos iniciales cargados correctamente."))
+        # Repara las referencias de logos (archivos existentes) en cada deploy,
+        # aunque el seed se haya omitido por tener datos.
+        call_command("fix_logos")
 
     def _reset_sequences(self):
         if connection.vendor != "postgresql":
