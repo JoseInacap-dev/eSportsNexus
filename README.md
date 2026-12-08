@@ -92,6 +92,47 @@ eSportsNexus/
 | `/configuracion/` | Ajustes                  |
 | `/api/`        | API REST (DRF)            |
 
+## Ejecución con Docker
+
+El proyecto incluye `Dockerfile`, `docker-compose.yml` (aplicación Django + Gunicorn + WhiteNoise junto con PostgreSQL 17), `entrypoint.sh`, `.dockerignore` y `.env.example`.
+
+### Con Docker Compose (recomendado, incluye PostgreSQL)
+
+1. *(Opcional)* Copia `.env.example` a `.env` y personaliza las claves y contraseñas:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+2. Construye y levanta los contenedores:
+
+```powershell
+docker compose up --build
+```
+
+Al iniciar, el contenedor `web` espera a que PostgreSQL esté listo, aplica las migraciones (`migrate`) y ejecuta `seed_data` (que carga los fixtures iniciales si la base está vacía y ejecuta `fix_logos`). Los archivos estáticos ya quedan recopilados durante la construcción de la imagen (`collectstatic`).
+
+Abre http://localhost:8000/ (o http://localhost:8000/admin/).
+
+Para detener los servicios manteniendo los datos:
+
+```powershell
+docker compose down
+```
+
+Para eliminar también los volúmenes de base de datos y media:
+
+```powershell
+docker compose down -v
+```
+
+### Solo la imagen Docker (SQLite integrado o `DATABASE_URL` externa)
+
+```powershell
+docker build -t esportsnexus .
+docker run --rm -p 8000:8000 -e DJANGO_SECRET_KEY="tu-clave-secreta" esportsnexus
+```
+
 ## Git y GitHub
 
 La base de datos (`db.sqlite3`), el entorno virtual (`.venv/`) y los cachés de Python (`__pycache__/`) están excluidos del repositorio mediante `.gitignore`.

@@ -29,18 +29,25 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('1', 'true', 'yes')
+
+
+def _csv_env(name):
+    return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
+
 
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     '.onrender.com',
+    *_csv_env('DJANGO_ALLOWED_HOSTS'),
 ]
 
 # Necesario para peticiones POST (login, admin, formularios) servidas por
-# Render sobre HTTPS.
+# Render sobre HTTPS o detrás de un proxy inverso en Docker.
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
+    *_csv_env('DJANGO_CSRF_TRUSTED_ORIGINS'),
 ]
 
 # Application definition

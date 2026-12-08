@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-esportsnexus}
+      POSTGRES_USER: ${POSTGRES_USER:-esportsnexus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-esportsnexus_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-esportsnexus} -d ${POSTGRES_DB:-esportsnexus}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-docker-local-change-me}
+      DEBUG: ${DEBUG:-False}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-0.0.0.0,web}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+      DATABASE_URL: postgres://${POSTGRES_USER:-esportsnexus}:${POSTGRES_PASSWORD:-esportsnexus_dev_password}@db:5432/${POSTGRES_DB:-esportsnexus}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      RUN_SEED: ${RUN_SEED:-true}
+    volumes:
+      - media_data:/app/media
+
+volumes:
+  postgres_data:
+  media_data:

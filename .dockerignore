@@ -1,0 +1,24 @@
+.git/
+.gitignore
+.gitattributes
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.env.*
+!.env.example
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3.bak
+staticfiles/
+.idea/
+.vscode/
+*.log
+.postman/
+postman/
+bracket ejemplo.png
+NexusEsports/
+eSports/
