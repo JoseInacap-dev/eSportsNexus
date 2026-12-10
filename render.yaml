@@ -7,11 +7,11 @@ databases:
 services:
   - type: web
     name: esportsnexus
-    runtime: python
+    runtime: docker
     plan: free
     branch: main
-    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_data && python manage.py fix_logos"
-    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -21,9 +21,5 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
-      - key: PYTHON_VERSION
-        value: "3.14.10"
-      - key: PYTHONUNBUFFERED
-        value: "1"
       - key: WEB_CONCURRENCY
         value: "3"
