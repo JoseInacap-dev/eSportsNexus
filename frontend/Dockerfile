@@ -8,8 +8,8 @@ RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
 COPY . .
 
-# URL de la API que consumirá el navegador (en local: http://localhost:8000/api)
-ARG VITE_API_URL=http://localhost:8000/api
+# URL de la API (por defecto producción en Render; docker-compose pasa localhost en local)
+ARG VITE_API_URL=https://esportsnexus.onrender.com/api
 ENV VITE_API_URL=${VITE_API_URL}
 
 RUN npm run build
