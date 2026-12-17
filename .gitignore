@@ -24,6 +24,10 @@ db.sqlite3-journal
 !/media/tournaments/images/
 !/media/tournaments/images/**
 
+# Frontend React
+frontend/node_modules/
+frontend/dist/
+
 # Entorno / editores
 .env
 *.log
